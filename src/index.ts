@@ -26,6 +26,96 @@ function criaMotor(envia, acabou) {
     druida: { n: "Druida", d: "Po\xE7\xE3o que cai em \xE1rea", s: "Tempestade verde", hp: 3500, vel: 3.2, alc: 6.8, dano: 950, rec: 1.6, tiro: "pocao", qt: 1, esp: 0, v: 8, r: 0.28, lob: 1.45, sup: "rajada", g: [["Pulo pra tr\xE1s", "salto", "Recua e recarrega a arma"], ["Roda de po\xE7\xF5es", "anel", "Po\xE7\xF5es para todos os lados"]], cap: "#4f8f3a", cam: "#3d7a4a", pele: "#f0c6a2", barba: 2, cartas: 22, gem: 170 }
   };
   const BASE = ["mestre", "faisca", "betao", "prumo"], NARMA = { marreta: "Espada", faisca: "Cajado", massa: "Barril", prego: "Arco", machado: "Machado", nota: "Ala\xFAde", adaga: "Adagas", pocao: "Po\xE7\xE3o" };
+  const CLS = { tanque: [5600, 2.85, 0.9], lutador: [4600, 3.3, 1], ligeiro: [3350, 3.95, 0.95], atirador: [3050, 3.3, 1.04], mago: [3500, 3.4, 1], suporte: [4e3, 3.4, 0.96] };
+  const TPL = {
+    marreta: [6, 950, 1.35, 1, 0, 10, 0.36, 1],
+    faisca: [3.9, 430, 1.2, 5, 0.62, 12, 0.2],
+    massa: [5.8, 900, 1.7, 1, 0, 7, 0.3, 0, 1.25],
+    prego: [9, 1250, 1.75, 1, 0, 17, 0.22],
+    machado: [4.7, 1200, 1.5, 1, 0, 9, 0.42, 1],
+    nota: [6.6, 480, 1.25, 3, 0.34, 11, 0.24],
+    adaga: [4.4, 720, 1.1, 2, 0.14, 14, 0.2],
+    pocao: [6.8, 950, 1.6, 1, 0, 8, 0.28, 0, 1.45],
+    presente: [6.4, 980, 1.65, 1, 0, 8, 0.3, 0, 1.35],
+    ovo: [6.2, 500, 1.25, 3, 0.3, 11.5, 0.24],
+    petala: [4.6, 400, 1.2, 5, 0.55, 12, 0.22],
+    marretao: [5.2, 1130, 1.5, 1, 0, 9.5, 0.42, 1],
+    piao: [7.4, 820, 1.2, 1, 0, 13, 0.28],
+    pedra: [7.2, 900, 1.3, 1, 0, 14, 0.24],
+    lanca: [7.6, 1080, 1.55, 1, 0, 15, 0.26, 1],
+    folha: [5, 470, 1.15, 4, 0.42, 12, 0.22],
+    gelo: [6.4, 520, 1.25, 3, 0.26, 11, 0.24],
+    raio: [8.2, 1150, 1.7, 1, 0, 19, 0.24],
+    bolha: [6, 560, 1.2, 2, 0.2, 9, 0.3],
+    estrela: [5.8, 420, 1.1, 4, 0.3, 14, 0.2],
+    pao: [6, 940, 1.6, 1, 0, 8, 0.3, 0, 1.4],
+    onda: [5, 1e3, 1.4, 1, 0, 9.5, 0.5, 1]
+  };
+  const GL = { escudo: ["Escudo", "Corta 60% do dano por 3 segundos"], triplo: ["Golpe triplo", "Solta tr\xEAs golpes de uma vez"], esquiva: ["Esquiva", "Corre r\xE1pido para onde est\xE1 andando"], anel: ["Roda", "Golpes para todos os lados"], muro: ["Barricada", "Levanta uma cerca na sua frente"], piso: ["Ch\xE3o pesado", "Machuca e deixa lento quem est\xE1 perto"], salto: ["Pulo pra tr\xE1s", "Recua e recarrega a arma"], bomba: ["Bomba", "Explode e quebra cerca"] };
+  const RAR = { c: ["Comum", 12, 60, "#8b93a8"], r: ["Raro", 20, 110, "#1f7ae0"], e: ["\xC9pico", 32, 180, "#7a3fc4"], l: ["Lend\xE1rio", 50, 280, "#e8a500"], f: ["Festa", 0, 120, "#d8412f"] };
+  const novoH = (id, n, d, s, cl2, t, arma, na, sup, g1, g2, rar, pele, cap, cam2, barba, ch, co = [], x = {}) => {
+    const [hp, vel, m] = CLS[cl2], [alc, dano2, rec, qt2, esp, v, r, fura, lob] = TPL[t], R2 = RAR[rar], q = [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 5 - 2, g = (k) => [GL[k][0], k, GL[k][1]];
+    HER[id] = { n, d, s, hp: hp - q * 100, vel: Math.round((vel + q * 0.04) * 100) / 100, alc, dano: Math.round(dano2 * m / 10) * 10, rec, tiro: t, qt: qt2, esp, v, r, fura: fura || 0, lob: lob || 0, sup, g: [g(g1), g(g2)], cap, cam: cam2, pele, barba, rar, fixo: 1, arma, na, ch: ch || [], co, cartas: R2[1], gem: R2[2], ...x };
+    if (!lob) delete HER[id].lob;
+    if (!fura) delete HER[id].fura;
+  };
+  for (const a of [
+    ["saltador", "Sir Saltador", "Tr\xEAs ovos pintados que se espalham", "Disparada", "ligeiro", "ovo", "ovo", "Ovo pintado", "arrancada", "salto", "triplo", "f", "#f0c6a2", "#f4f6fb", "#ff9ec4", 0, 0, [], { festa: "pascoa" }],
+    ["rosa", "Rosa de Ferro", "P\xE9talas afiadas de perto", "Abra\xE7o que cura", "suporte", "petala", "petala", "Buqu\xEA", "marmita", "anel", "escudo", "f", "#a8693f", "#ff5c93", "#c22f6a", 0, 0, [], { festa: "maes", pelo: "#4a2618", cil: 1 }],
+    ["paizao", "Mestre Construtor", "Marret\xE3o que atravessa", "Martelada no ch\xE3o", "tanque", "marretao", "marretao", "Marret\xE3o", "tremor", "muro", "bomba", "f", "#c98a5e", "#ffc21a", "#1f5fa8", 0, 0, [], { festa: "pais" }],
+    ["pipo", "Pipo do Pi\xE3o", "Pi\xE3o r\xE1pido de longe", "Festa dos pi\xF5es", "ligeiro", "piao", "piao", "Pi\xE3o", "rajada", "esquiva", "bomba", "f", "#8a5636", "#e0412b", "#2f9a57", 0, 0, [], { festa: "criancas", tm: 0.9 }],
+    ["nicolau", "Nicolau", "Presente-surpresa por cima da parede", "Avalanche", "tanque", "presente", "presente", "Presente", "tremor", "piso", "escudo", "f", "#f0c6a2", "#d8262f", "#d8262f", 0, 0, [], { festa: "natal" }],
+    /* comuns */
+    ["pastor", "Pastorzinho", "Pedra de funda, reta e certeira", "Chuva de pedras", "atirador", "pedra", "estilingue", "Funda", "rajada", "salto", "triplo", "c", "#c98a5e", "#e9d6a8", "#b98a4a", 0, ["cabelo #5b3722", "faixa #e9d6a8"], ["capa #e9d6a8"], { tm: 0.92 }],
+    ["padeira", "Dona Fornada", "P\xE3o quente por cima da parede", "Fornada para o time", "suporte", "pao", "panela", "Assadeira", "marmita", "muro", "piso", "c", "#8a5636", "#ffffff", "#e8b04a", 0, ["cabelo #3a2418", "touca #ffffff"], ["avental #ffffff"], { cil: 1 }],
+    ["pescador", "Seu Anzol", "Arp\xE3o que atravessa", "Mar\xE9 alta", "lutador", "lanca", "tridente", "Arp\xE3o", "roda", "esquiva", "piso", "c", "#a8693f", "#e2c169", "#2f7f9a", 1, ["palha #e2c169"], [], { pelo: "#8b8b8b" }],
+    ["lenhadora", "Lenhadora", "Machado largo de perto", "Derruba-\xE1rvore", "lutador", "machado", "machado", "Machado", "furia", "muro", "triplo", "c", "#f0c6a2", "#c2452f", "#c2452f", 0, ["longo #d9692a", "faixa #4f8f3a"], [], { cil: 1, pelo: "#d9692a" }],
+    ["mensageiro", "Mensageiro Real", "Cartas voadoras em leque", "Entrega urgente", "ligeiro", "folha", "leque", "Cartas", "arrancada", "esquiva", "anel", "c", "#e8b48c", "#1f7ae0", "#1f5fa8", 0, ["cabelo #3a2418", "boina #1f7ae0", "pena #ffffff"], ["mochila #a5672f"]],
+    ["guarda", "Guarda-Noturno", "Clar\xE3o de lampi\xE3o de perto", "Luz da madrugada", "tanque", "faisca", "lampiao", "Lampi\xE3o", "muralha", "escudo", "piso", "c", "#e8b48c", "#4b5570", "#343856", 2, ["capacete #4b5570"], ["capa #343856"], { pelo: "#6b6b6b" }],
+    ["cozinheiro", "Mestre Panela", "Caldeirada que cai em \xE1rea", "Banquete", "tanque", "pao", "panela", "Panel\xE3o", "marmita", "piso", "anel", "c", "#c98a5e", "#ffffff", "#f4f6fb", 1, ["chef #ffffff"], ["avental #e0412b"]],
+    ["espantalho", "Palha\xE7o de Palha", "Foice de folhas secas", "Ventania", "lutador", "folha", "foice", "Foice", "roda", "triplo", "salto", "c", "#e0bd72", "#c79a3c", "#7a5a2e", 0, ["palha #c79a3c", "franja #ffe08a"], ["gola #ffe08a"], { pelo: "#5a3a24" }],
+    ["tamborim", "Tamborim", "Batida em onda", "Samba do castelo", "suporte", "onda", "tambor", "Tambor", "marmita", "piso", "esquiva", "c", "#5b3722", "#ffc21a", "#ff8a1f", 0, ["turbante #ffc21a #e0412b"], ["colar #6fe08a"]],
+    ["marinheira", "Marinheira", "\xC2ncora pesada", "Tempestade no cais", "tanque", "marretao", "ancora", "\xC2ncora", "tremor", "muro", "escudo", "c", "#e8b48c", "#ffffff", "#1f5fa8", 0, ["longo #ffc861", "marinheiro #ffffff #1f5fa8"], ["gola #ffffff"], { cil: 1, pelo: "#c98a2a" }],
+    ["acrobata", "Pirueta", "Estrelas em leque", "Giro no ar", "ligeiro", "estrela", "leque", "Estrelas", "roda", "esquiva", "salto", "c", "#f0c6a2", "#ff5c93", "#7a3fc4", 0, ["coque #ff5c93", "mascara #7a3fc4"], ["gola #ffc21a"], { cil: 1, tm: 0.94, pelo: "#ff5c93" }],
+    ["mineiro", "Mineiro", "Pedra bruta lan\xE7ada com for\xE7a", "Desabamento", "lutador", "pedra", "picareta", "Picareta", "tremor", "bomba", "muro", "c", "#a8693f", "#ffc21a", "#6b5a48", 2, ["capacete #ffc21a", "vela"], ["mochila #6b3f22"]],
+    /* raros */
+    ["raposa", "Raposa Ligeira", "Garras duplas", "Bote da raposa", "ligeiro", "adaga", "garra", "Garras", "arrancada", "esquiva", "triplo", "r", "#f08a3c", "#f08a3c", "#4f8f3a", 0, ["pontudas #f08a3c #fff3dc", "focinho #fff3dc #1b1e3c"], ["cauda #f08a3c #ffffff"], { pelo: "#8a3f14", tm: 0.95 }],
+    ["urso", "Urso Guardi\xE3o", "Patada em onda", "Abra\xE7o de urso", "tanque", "onda", "garra", "Patas", "muralha", "piso", "escudo", "r", "#8a5a34", "#8a5a34", "#a53a2a", 0, ["redondas #8a5a34 #d9b08a", "focinho #d9b08a #1b1e3c"], [], { tm: 1.12, pelo: "#4a2c16" }],
+    ["coruja", "Mestra Coruja", "Raio de sabedoria, de longe", "Biblioteca voadora", "mago", "raio", "livro", "Livr\xE3o", "rajada", "salto", "piso", "r", "#b98a5a", "#6b4a2c", "#4b3a7a", 0, ["pontudas #6b4a2c #b98a5a", "bico #ffa52a", "oculosr #ffc21a"], ["asas #6b4a2c #b98a5a"], { pelo: "#4a2c16" }],
+    ["jangadeiro", "Jangadeiro", "Remo que vai longe", "Onda grande", "atirador", "lanca", "remo", "Remo", "roda", "salto", "esquiva", "r", "#8a5636", "#f2e2b0", "#ffffff", 0, ["palha #f2e2b0", "faixa #e0412b"], ["colar #ffc21a"], { pelo: "#1b1b1b" }],
+    ["ginga", "Mestre Ginga", "Rasteira em onda", "Roda de capoeira", "ligeiro", "onda", "berimbau", "Berimbau", "roda", "esquiva", "triplo", "r", "#5b3722", "#ffffff", "#f4f6fb", 1, ["trancas #1b1b1b", "faixa #ffc21a"], ["colar #4f8f3a"], { pelo: "#1b1b1b" }],
+    ["vaqueiro", "Vaqueiro do Sert\xE3o", "La\xE7o r\xE1pido", "Estouro da boiada", "lutador", "piao", "laco", "La\xE7o", "arrancada", "esquiva", "muro", "r", "#a8693f", "#9a5a2a", "#7a4420", 1, ["aba #9a5a2a #ffc21a"], ["colar #e0412b"], { pelo: "#2a1a10" }],
+    ["pintora", "Pintora", "Bolhas de tinta", "Quadro vivo", "mago", "bolha", "pincel", "Pincel\xE3o", "furia", "anel", "piso", "r", "#e8b48c", "#7a3fc4", "#ffffff", 0, ["longo #2f9ad0", "boina #7a3fc4"], ["avental #ff8a1f"], { cil: 1, pelo: "#1f6a9a" }],
+    ["alquimista", "Alquimista", "Frasco que cai em \xE1rea", "Mistura inst\xE1vel", "mago", "pocao", "orbe", "Frascos", "roda", "bomba", "salto", "r", "#f0c6a2", "#e6e6ee", "#2f9a8a", 0, ["arrepiado #e6e6ee", "oculos #ffc21a"], ["avental #6b3f22"], { pelo: "#c9c9d6" }],
+    ["escudeira", "Escudeira", "Corte protegido", "Muralha viva", "tanque", "marreta", "escudo", "Escudo", "muralha", "escudo", "triplo", "r", "#8a5636", "#7fb0e8", "#2f5fa8", 0, ["elmo #7fb0e8 #ffffff"], ["capa #e0412b"], { cil: 1 }],
+    ["falcoeiro", "Falcoeiro", "Virote de longe", "Voo rasante", "atirador", "prego", "besta", "Besta", "rajada", "salto", "bomba", "r", "#c98a5e", "#4f6f3a", "#6b5a2e", 1, ["aba #4f6f3a #a5672f", "pena #e0412b"], ["capa #4f6f3a"]],
+    ["sapo", "Sapo Cavaleiro", "Bolhas que grudam", "Pulo do brejo", "suporte", "bolha", "lanca", "Lan\xE7a", "tremor", "salto", "piso", "r", "#6cc45a", "#6cc45a", "#7a3fc4", 0, ["olhosapo #6cc45a", "coroinha #ffc21a"], ["capa #7a3fc4"], { tm: 0.95, pelo: "#3f8a34" }],
+    ["pirata", "Capit\xE3 Mar\xE9", "Bala de canh\xE3o", "Abordagem", "lutador", "pedra", "cimitarra", "Canh\xE3o de m\xE3o", "rajada", "bomba", "esquiva", "r", "#a8693f", "#2a2d4a", "#b3261a", 0, ["longo #1b1b1b", "tricornio #2a2d4a #ffc21a", "tapaolho"], ["gola #ffffff"], { cil: 1 }],
+    /* épicos */
+    ["rochedo", "Rochedo", "Pedregulho", "Terremoto", "tanque", "pedra", "punho", "Punhos de pedra", "tremor", "muro", "piso", "e", "#8f99ae", "#8f99ae", "#6d7689", 0, ["pedras #737d94 #4f9440"], ["ombros #737d94"], { tm: 1.14, pelo: "#4b5570", olho: "#ff8a1f" }],
+    ["princesa", "Princesa Valente", "Estrelas de cristal", "Coroa brilhante", "lutador", "estrela", "cimitarra", "Sabre", "furia", "esquiva", "anel", "e", "#c98a5e", "#ffd23c", "#ff5c93", 0, ["longo #4a2618", "coroa #ffd23c #ff5c93"], ["capa #b06bff", "saia #ff5c93"], { cil: 1 }],
+    ["gladiador", "Gladiador", "Tridente que atravessa", "Arena em chamas", "lutador", "lanca", "tridente", "Tridente", "furia", "triplo", "escudo", "e", "#a8693f", "#d9a441", "#9a2a1a", 0, ["elmo #d9a441 #b3261a", "crista #e0412b"], ["ombros #d9a441"]],
+    ["inventora", "Inventora", "Raio el\xE9trico", "M\xE1quina maluca", "mago", "raio", "engrenagem", "Engenhoca", "roda", "bomba", "muro", "e", "#f0c6a2", "#e0692a", "#8a5a2e", 0, ["coque #e0692a", "oculos #7fd8ff"], ["mochila #8b93a8", "avental #5a3420"], { cil: 1, pelo: "#a5441a" }],
+    ["monge", "Monge do Punho", "Punho de vento", "Mil punhos", "lutador", "onda", "punho", "Punhos", "furia", "esquiva", "triplo", "e", "#e8b48c", "#ff8a1f", "#ff8a1f", 0, ["faixa #ffffff"], ["colar #8a4f26"], { barba: 1 }],
+    ["domador", "Domador", "Chicote duplo", "O maior show", "lutador", "adaga", "laco", "Chicote", "roda", "triplo", "esquiva", "e", "#f0c6a2", "#b3261a", "#b3261a", 1, ["cartola #b3261a #ffc21a", "bigode #2a1a10"], ["gola #ffc21a"]],
+    ["onca", "On\xE7a-Pintada", "Garras velozes", "Salto da mata", "ligeiro", "adaga", "garra", "Garras", "arrancada", "salto", "triplo", "e", "#f2b84a", "#f2b84a", "#3d7a4a", 0, ["redondas #f2b84a #ffe9b8", "pintas #5a3414", "focinho #ffe9b8 #1b1e3c"], ["cauda #f2b84a #5a3414"], { pelo: "#5a3414" }],
+    ["nevasca", "Filha da Neve", "Lascas de gelo", "Nevasca", "mago", "gelo", "orbe", "Orbe gelado", "roda", "piso", "escudo", "e", "#e6f2ff", "#bfe6ff", "#4aa8e0", 0, ["longo #ffffff", "capuz #bfe6ff"], ["capa #ffffff"], { cil: 1, pelo: "#8fb8d8", olho: "#1f9ae0" }],
+    ["rino", "Rino Blindado", "Chifrada em onda", "Investida", "tanque", "onda", "clava", "Clava", "arrancada", "muro", "escudo", "e", "#9aa3b5", "#9aa3b5", "#4b5570", 0, ["redondas #9aa3b5 #d6dbe6", "rino #f4efe0"], ["ombros #6d7689"], { tm: 1.15, pelo: "#5c6478" }],
+    ["ilusionista", "Ilusionista", "Cartas m\xE1gicas", "Sumi\xE7o", "mago", "estrela", "leque", "Baralho", "arrancada", "anel", "salto", "e", "#e8b48c", "#343856", "#5a2a8a", 0, ["cartola #343856 #b06bff", "bigode #1b1b1b"], ["capa #b3261a", "gola #ffffff"]],
+    /* lendários */
+    ["leao", "Le\xE3o Coroado", "Rugido em onda", "Rugido do rei", "lutador", "onda", "cimitarra", "Sabre real", "muralha", "triplo", "piso", "l", "#f2b84a", "#c9762a", "#b3261a", 0, ["juba #c9762a", "focinho #ffe9b8 #1b1e3c", "coroa #ffd23c #e0412b"], ["capa #e0412b", "cauda #f2b84a #c9762a"], { tm: 1.08, pelo: "#8a4a14" }],
+    ["dragoa", "Cavaleira do Drag\xE3o", "Sopro de fogo em leque", "F\xFAria do drag\xE3o", "lutador", "faisca", "lanca", "Lan\xE7a de fogo", "rajada", "esquiva", "anel", "l", "#c98a5e", "#b3261a", "#7a1f1f", 0, ["elmo #b3261a #ffc21a", "chifres #fff3dc", "longo #1b1b1b"], ["asas #e0412b #ffb45a", "cauda #b3261a #ffc21a"], { cil: 1 }],
+    ["trovoada", "Filho do Raio", "Raio certeiro", "C\xE9u em tempestade", "mago", "raio", "cajado", "Cajado do c\xE9u", "rajada", "escudo", "bomba", "l", "#8a5636", "#ffffff", "#1f3f9a", 2, ["arrepiado #ffffff", "coroinha #ffe95c"], ["capa #ffe95c", "ombros #ffe95c"], { pelo: "#ffffff", olho: "#ffe95c" }],
+    ["relojoeiro", "Relojoeiro do Tempo", "Engrenagem que gira", "Volta no tempo", "suporte", "piao", "engrenagem", "Engrenagem", "marmita", "salto", "piso", "l", "#f0c6a2", "#5a3420", "#a5672f", 0, ["cartola #5a3420 #ffc21a", "oculosr #ffc21a", "barbona #e6e6ee"], ["mochila #ffc21a"], { pelo: "#c9c9d6" }],
+    ["gigante", "Gigante Gentil", "Clava enorme", "Pisada", "tanque", "marretao", "clava", "Clava", "tremor", "muro", "piso", "l", "#a9c47a", "#6b4a2c", "#8a5a2e", 0, ["pontudas #a9c47a #d6e8b0", "topete #5a3a24", "dentes"], ["ombros #6b4a2c"], { tm: 1.24, pelo: "#5a3a24" }],
+    ["aguia", "\xC1guia Dourada", "Penas em leque", "Mergulho do c\xE9u", "atirador", "folha", "garra", "Penas de ouro", "arrancada", "salto", "triplo", "l", "#fff3dc", "#e8a500", "#e8a500", 0, ["penas #ffffff #ffc21a", "bico #ff9a1f"], ["asas #e8a500 #ffd23c", "cauda #e8a500 #ffffff"], { pelo: "#8a5a14", olho: "#c9762a" }],
+    ["aurora", "Guardi\xE3o da Aurora", "L\xE2mina de luz", "Amanhecer", "tanque", "marreta", "lanca", "Lan\xE7a de luz", "muralha", "escudo", "anel", "l", "#c98a5e", "#ffe08a", "#f4f6fb", 0, ["elmo #ffe08a #ffffff", "halo #ffe95c"], ["asas #ffffff #ffe08a", "ombros #ffe08a"]]
+  ]) novoH(...a);
+  HER.nicolau.barba = 0;
+  for (const k of ["anao", "bardo", "sombra", "druida"]) HER[k].rar = k == "anao" || k == "bardo" ? "c" : "r";
+  const nArma = (h) => h.na || NARMA[h.tiro];
+  const ALVOS = () => Object.keys(HER).filter((k) => !HER[k].festa && !S.hd.includes(k)).slice(0, 4);
+  const fixa = (h, k) => h.fixo ? { ...k, pele: h.pele, cap: h.cap, cam: h.cam, barba: h.barba } : k;
   const COI = { moe: ["moeda", "moedas"], ouro: ["ouro", "ouro"], gem: ["gema", "gemas"] }, qt = (q, m) => q + " " + COI[m][q == 1 ? 0 : 1];
   const ARMD = [["couro", "Couro batido", "+6% de vida", 40, "ouro", "#a5672f", 0.06], ["malha", "Cota de malha", "+10% de vida", 90, "ouro", "#aeb6c6", 0.1], ["placas", "Placas reais", "+16% de vida, 4% mais lento", 180, "ouro", "#ffd23c", 0.16], ["runas", "Armadura de runas", "+12% de vida e cura mais r\xE1pida", 90, "gem", "#7fe3ff", 0.12]];
   const FIOS = [["amolar", "Pedra de amolar", "+6% de dano", 60, "ouro", "#ffffff"], ["fogo", "L\xE2mina flamejante", "Queima por 2 segundos", 120, "ouro", "#ff7a1f"], ["gelo", "A\xE7o congelado", "Deixa o alvo lento", 120, "ouro", "#7fd8ff"], ["sangue", "Fio vampiro", "Recupera 10% do dano", 110, "gem", "#d12a5a"]];
@@ -36,12 +126,12 @@ function criaMotor(envia, acabou) {
   const NG = [2, 4], NP = 6, NT = 8;
   const MODOS = { time: "Batalha 3x3", ouro: "Corrida do Ouro", laje: "Dono do Trono", solo: "\xDAltimo de p\xE9" };
   const REG = [["Normal", "Sem mudan\xE7a"], ["P\xE9 ligeiro", "Todos correm 20% mais"], ["Vida curta", "Todos com 30% menos vida"], ["Super na veia", "O super carrega em dobro"], ["M\xE3o pesada", "Todo dano 25% maior"], ["Golpe livre", "Golpes voltam na metade do tempo"]];
-  const SK = [["padrao", "Cl\xE1ssico", 0], ["bone", "Bobo da corte", 250], ["cangaco", "Viking", 500], ["ninja", "Ladr\xE3o da noite", 800], ["robo", "Cavaleiro sombrio", 1200], ["astro", "Filho do drag\xE3o", 1700], ["rei", "Majestade", 2400], ["ouro", "Ouro maci\xE7o", 4e3], ["samurai", "Samurai", 120, "gem"], ["gelo", "Rei do gelo", 120, "gem"], ["caveira", "Senhor dos ossos", 150, "gem"], ["fenix", "F\xEAnix", 180, "gem"], ["anjo", "Guardi\xE3o alado", 220, "gem"]];
+  const SK = [["padrao", "Cl\xE1ssico", 0], ["bone", "Bobo da corte", 250], ["cangaco", "Viking", 500], ["ninja", "Ladr\xE3o da noite", 800], ["robo", "Cavaleiro sombrio", 1200], ["astro", "Filho do drag\xE3o", 1700], ["rei", "Majestade", 2400], ["ouro", "Ouro maci\xE7o", 4e3], ["samurai", "Samurai", 120, "gem"], ["gelo", "Rei do gelo", 120, "gem"], ["caveira", "Senhor dos ossos", 150, "gem"], ["fenix", "F\xEAnix", 180, "gem"], ["anjo", "Guardi\xE3o alado", 220, "gem"], ["coelho", "Coelhinho", 90, "gem", "pascoa"], ["florida", "Jardim em flor", 90, "gem", "maes"], ["heroipai", "Super-pai", 90, "gem", "pais"], ["soldadinho", "Soldadinho de chumbo", 90, "gem", "criancas"], ["natalino", "Rena encantada", 90, "gem", "natal"]];
   const NIV = [["Vila", 0], ["Cidade", 150], ["Estado", 400], ["Brasil", 800], ["Mundial", 1500]];
   const COD = ["Trov\xE3o", "Lobo Cinza", "Punho de Ferro", "Dona F\xFAria", "Corvo", "Escudo Torto", "Dragonete", "Sir Coragem", "Barba Ruiva", "Espinho", "Falc\xE3o", "Muralha", "Machado Cego", "Tempestade", "Rei Sem Trono", "Coruja", "Urso Bravo", "Flecha Certa", "Rel\xE2mpago", "Capa Preta", "Javali", "Brasa", "Conde Zica", "Lan\xE7a Longa", "Marqu\xEAs", "Tuf\xE3o", "P\xE9 de Vento", "Alcateia", "Rapadura", "Sete Vidas"];
   const RIV = [["Ordem do Drag\xE3o", "DRAG"], ["Lobos do Norte", "LOBO"], ["Guarda Real", "REAL"], ["Corvos Negros", "CORV"], ["Punhos de Ferro", "FERR"]];
-  const novo = { cod: COD[R() * COD.length | 0], her: "mestre", modo: "time", rank: 1, pts: 0, som: 1, look: { pele: "#c98a5e", cap: "#c3cbd9", cam: "#1f7ae0", barba: "2", foto: "" }, liga: { n: "Os Valentes", s: "VAL", i: 0, c: "#e0412b", p: 0 }, j: 0, v: 0, d: 0, seq: 0, mel: 0, xp: 0, moe: 200, up: {}, sk: ["padrao"], mus: 1, ouro: 40, gem: 20, hc: {}, hd: [...BASE], arm: [], fio: [], pet: [], mas: "", pas: { x: 0, pr: 0, g: [], p: [] } };
-  const ZERO = JSON.stringify(novo), COF = ["moe", "ouro", "gem", "xp", "hc", "hd", "sk", "arm", "fio", "pet", "up", "pas"];
+  const novo = { cod: COD[R() * COD.length | 0], her: "mestre", modo: "time", rank: 1, pts: 0, som: 1, look: { pele: "#c98a5e", cap: "#c3cbd9", cam: "#1f7ae0", barba: "2", foto: "" }, liga: { n: "Os Valentes", s: "VAL", i: 0, c: "#e0412b", p: 0 }, j: 0, v: 0, d: 0, seq: 0, mel: 0, xp: 0, moe: 200, up: {}, sk: ["padrao"], mus: 1, ouro: 40, gem: 20, hc: {}, hd: [...BASE], arm: [], fio: [], pet: [], mas: "", fes: {}, pas: { x: 0, pr: 0, g: [], p: [] } };
+  const ZERO = JSON.stringify(novo), COF = ["moe", "ouro", "gem", "xp", "hc", "hd", "sk", "arm", "fio", "pet", "up", "pas", "fes"];
   let S = novo;
   try {
     const o = JSON.parse(localStorage.getItem("marretas1"));
@@ -183,7 +273,7 @@ function criaMotor(envia, acabou) {
     cortina(200);
     const N = solo ? 8 : 6;
     for (let i = 0; i < N; i++) {
-      const hu = on ? on[i] : null, eu2 = on ? hu?.s === 0 : !i, hk = hu ? hu.h : eu2 ? X.her || S.her : ks[R() * 4 | 0], h = HER[hk], time = solo ? i : i < 3 ? 0 : 1;
+      const hu = on ? on[i] : null, eu2 = on ? hu?.s === 0 : !i, hk = hu ? hu.h : eu2 ? X.her || S.her : R() < 0.4 ? ks[R() * 4 | 0] : ks[R() * ks.length | 0], h = HER[hk], time = solo ? i : i < 3 ? 0 : 1;
       const py = solo ? [9, 2, 15.5, 3, 15, 2, 9, 15.5][i] : [9, 5, 13][i % 3], px = solo ? [1.5, 4.5, 8, 13, 18, 21.5, 24.5, 24.5][i] : time ? 24.5 : 1.5;
       if (eu2) J.eu = i;
       const u = hu ? hu.u || { a: 5, p: 5, v: 5 } : eu2 ? S.up[hk] : null, bl = 1 + Math.round(dif * 8) + (S.rank && !on ? Math.max(0, Math.floor((S.pts - 1500) / 120)) : 0), max = Math.round(h.hp * (1 + 0.06 * ((u ? u.v : bl) - 1)) * (X.reg == 2 ? 0.7 : 1)), ro = () => !eu2 && R() < dif * 0.6 + 0.1, kk = hu ? hu.k : eu2 ? { ...S.look, skin: X.skin || S.look.skin } : { ...h, skin: R() < dif * 0.6 + 0.12 ? SK[1 + (R() * (SK.length - 1) | 0)][0] : "padrao", arm: ro() ? ARMD[R() * 4 | 0][0] : "", fio: ro() ? FIOS[R() * 4 | 0][0] : "" }, pk = hu ? hu.p : eu2 ? S.mas : ro() ? PETS[R() * PETS.length | 0][0] : "", va = Math.round(max * (1 + (ARMD.find((a) => a[0] == kk.arm)?.[6] || 0)));
@@ -517,6 +607,20 @@ function criaMotor(envia, acabou) {
       for (const o of J.f) if (o.time == f.time && !o.morto && hyp(o.x - f.x, o.y - f.y) < 4) {
         o.hp = Math.min(o.max, o.hp + 2400 * f.mp);
         po(o.x, o.y - 0.8, "#6fe08a", 8);
+      }
+    } else if (h.sup == "roda") {
+      J.ond.push({ x: f.x, y: f.y, r: 1.4, t: 0.5, c: "#ffc21a" });
+      for (let i = 0; i < 12; i++) solT(f, a + i * TAU / 12, Math.min(6, h.alc), h, (h.lob ? 0.85 : 1.25) * m / MD(f));
+    } else if (h.sup == "furia") {
+      f.turT = Math.max(f.turT, 5);
+      f.hp = Math.min(f.max, f.hp + 1300 * f.mp);
+      J.ond.push({ x: f.x, y: f.y, r: 1.8, t: 0.5, c: "#ff8a1f" });
+    } else if (h.sup == "muralha") {
+      J.ond.push({ x: f.x, y: f.y, r: 4, t: 0.6, c: "#7fd8ff" });
+      for (const o of J.f) if (o.time == f.time && !o.morto && hyp(o.x - f.x, o.y - f.y) < 4) {
+        o.esc = 4;
+        o.escq = 0.6;
+        o.hp = Math.min(o.max, o.hp + 700 * f.mp);
       }
     } else for (let i = 0; i < 6; i++) f.fila = (f.fila || []).concat({ t: i * 0.07, a: a + (i - 2.5) * 0.07 });
   }
