@@ -5,20 +5,15 @@
 	"compatibility_date": "2025-10-08",
 	"upload_source_maps": true,
 	"migrations": [
-		{
-			"new_sqlite_classes": ["MyDurableObject"],
-			"tag": "v1"
-		}
+		{ "new_sqlite_classes": ["MyDurableObject"], "tag": "v1" },
+		{ "new_sqlite_classes": ["Fila", "Arena"], "tag": "v2" }
 	],
 	"durable_objects": {
 		"bindings": [
-			{
-				"class_name": "MyDurableObject",
-				"name": "MY_DURABLE_OBJECT"
-			}
+			{ "class_name": "MyDurableObject", "name": "MY_DURABLE_OBJECT" },
+			{ "class_name": "Fila", "name": "FILA" },
+			{ "class_name": "Arena", "name": "ARENA" }
 		]
 	},
-	"observability": {
-		"enabled": true
-	}
+	"observability": { "enabled": true }
 }
