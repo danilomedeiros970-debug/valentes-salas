@@ -1,71 +1,42 @@
+// Sala de batalha do Valentes: repassa mensagens entre quem criou a sala (lugar 0) e os convidados.
+// Não guarda nada em disco. Quem entra já foi conferido pelo servidor do jogo.
 import { DurableObject } from "cloudflare:workers";
-
-/**
- * Welcome to Cloudflare Workers! This is your first Durable Objects application.
- *
- * - Run `npm run dev` in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your Durable Object in action
- * - Run `npm run deploy` to publish your application
- *
- * Bind resources to your worker in `wrangler.jsonc`. After adding bindings, a type definition for the
- * `Env` object can be regenerated with `npm run cf-typegen`.
- *
- * Learn more at https://developers.cloudflare.com/durable-objects
- */
-
-/** A Durable Object's behavior is defined in an exported Javascript class */
-export class MyDurableObject extends DurableObject<Env> {
-	/**
-	 * The constructor is invoked once upon creation of the Durable Object, i.e. the first call to
-	 * 	`DurableObjectStub::get` for a given identifier (no-op constructors can be omitted)
-	 *
-	 * @param ctx - The interface for interacting with Durable Object state
-	 * @param env - The interface to reference bindings declared in wrangler.jsonc
-	 */
-	constructor(ctx: DurableObjectState, env: Env) {
-		super(ctx, env);
-	}
-
-	/**
-	 * The Durable Object exposes an RPC method sayHello which will be invoked when a Durable
-	 *  Object instance receives a request from a Worker via the same method invocation on the stub
-	 *
-	 * @returns The greeting to be sent back to the Worker
-	 */
-	async sayHello(): Promise<string> {
-		let result = this.ctx.storage.sql
-			.exec("SELECT 'Hello, World!' as greeting")
-			.one() as { greeting: string };
-		return result.greeting;
-	}
+const MAX = 6;
+export class MyDurableObject extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.conta = new Map(); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("p", "P")); }
+  dentro(menos) { return this.ctx.getWebSockets().filter((w) => w !== menos && w.readyState === 1).map((w) => ({ w, a: w.deserializeAttachment() })).filter((x) => x.a && !x.a.fora); }
+  diz(w, x) { try { w.send("!" + JSON.stringify(x)); } catch {} }
+  lista(menos) { const l = this.dentro(menos), x = { t: "lista", l: l.map((q) => ({ s: q.a.slot, ...q.a.info })).sort((a, b) => a.s - b.s) }; for (const q of l) this.diz(q.w, x); }
+  tira(w, motivo) { const a = w.deserializeAttachment(); if (a) w.serializeAttachment({ ...a, fora: 1 }); this.diz(w, { t: "erro", m: motivo }); try { w.close(4000, "fim"); } catch {} }
+  async fetch(req) {
+    if (req.headers.get("upgrade") !== "websocket") return new Response("sala", { status: 426 });
+    const { j, cod, criar, info } = JSON.parse(decodeURIComponent(req.headers.get("x-sala") ?? "%7B%7D")), [cli, srv] = Object.values(new WebSocketPair());
+    let l = this.dentro(); const dono = l.find((x) => x.a.slot === 0); let erro = "";
+    if (!j || !info) erro = "Entrada inválida.";
+    else if (criar) { if (l.length) erro = "Tente criar a sala de novo."; }
+    else if (!dono) erro = "Sala não encontrada. Confira o código com quem criou.";
+    else if (dono.a.j === j) erro = "Esta conta já é a dona da sala. Use outra conta neste aparelho.";
+    else if (dono.a.jogando) erro = "A batalha já começou. Tente de novo quando ela acabar.";
+    else { const velho = l.find((x) => x.a.j === j); if (velho) { this.tira(velho.w, "Você entrou por outro aparelho."); l = this.dentro(velho.w); } if (l.length >= MAX) erro = "A sala está cheia."; }
+    if (erro) { srv.accept(); this.diz(srv, { t: "erro", m: erro }); srv.close(4000, "fim"); return new Response(null, { status: 101, webSocket: cli }); }
+    let slot = 0; if (!criar) for (slot = 1; l.some((x) => x.a.slot === slot);) slot++;
+    this.ctx.acceptWebSocket(srv); srv.serializeAttachment({ j, slot, info }); this.diz(srv, { t: "oi", slot, cod }); this.lista();
+    return new Response(null, { status: 101, webSocket: cli });
+  }
+  webSocketMessage(w, m) {
+    const a = w.deserializeAttachment(); if (!a || a.fora || typeof m !== "string" || !m) return;
+    const s = Math.floor(Date.now() / 1000), c = this.conta.get(w); if (!c || c.s !== s) this.conta.set(w, { s, n: 1 }); else if (++c.n > 60) { if (c.n > 400) this.tira(w, "Mensagens demais."); return; }
+    if (a.slot === 0) {
+      if (m === "#1" || m === "#0") return w.serializeAttachment({ ...a, jogando: m === "#1" });
+      if (m[0] !== "{" || m.length > 20000) return;
+      for (const x of this.dentro(w)) try { x.w.send(m); } catch {}
+    } else if (m[0] === "{" && m.length <= 400) { const d = this.dentro(w).find((x) => x.a.slot === 0); if (d) try { d.w.send(a.slot + ":" + m); } catch {} }
+  }
+  sai(w) {
+    this.conta.delete(w); const a = w.deserializeAttachment(); if (!a || a.fora) return; w.serializeAttachment({ ...a, fora: 1 });
+    if (a.slot === 0) for (const x of this.dentro(w)) this.tira(x.w, "Quem criou a sala saiu."); else this.lista(w);
+  }
+  webSocketClose(w) { this.sai(w); try { w.close(1000, "fim"); } catch {} }
+  webSocketError(w) { this.sai(w); }
 }
-
-export default {
-	/**
-	 * This is the standard fetch handler for a Cloudflare Worker
-	 *
-	 * @param request - The request submitted to the Worker from the client
-	 * @param env - The interface to reference bindings declared in wrangler.jsonc
-	 * @param ctx - The execution context of the Worker
-	 * @returns The response to be sent back to the client
-	 */
-	async fetch(request, env, ctx): Promise<Response> {
-		// Create a `DurableObjectId` for an instance of the `MyDurableObject`
-		// class. The name of class is used to identify the Durable Object.
-		// Requests from all Workers to the instance named
-		// will go to a single globally unique Durable Object instance.
-		const id: DurableObjectId = env.MY_DURABLE_OBJECT.idFromName(
-			new URL(request.url).pathname,
-		);
-
-		// Create a stub to open a communication channel with the Durable
-		// Object instance.
-		const stub = env.MY_DURABLE_OBJECT.get(id);
-
-		// Call the `sayHello()` RPC method on the stub to invoke the method on
-		// the remote Durable Object instance
-		const greeting = await stub.sayHello();
-
-		return new Response(greeting);
-	},
-} satisfies ExportedHandler<Env>;
+export default { fetch: () => new Response("Valentes: salas de batalha.") };
