@@ -165,6 +165,11 @@ function criaMotor(envia, acabou) {
     }
     if (ON.eu) ON.agenda();
   };
+  if (!S.gfxV) {
+    S.gfxV = 2;
+    S.gfx = "";
+    S.gfxQ = 0;
+  }
   const ON = { eu: null, rede: 0, agenda() {
   } };
   const niv = (p) => {
@@ -424,6 +429,9 @@ function criaMotor(envia, acabou) {
       $("fN").textContent = $("fL").textContent = "";
       $("fC").hidden = true;
       $("fV").hidden = $("fD2").hidden = true;
+      setTimeout(() => {
+        if (!J && !$("tFim").hidden && $("fC").hidden && $("fD2").hidden) $("fV").hidden = $("fD2").hidden = false;
+      }, 14e3);
       return;
     }
     const n0 = niv(S.pts), l0 = NV();
@@ -872,7 +880,7 @@ function criaMotor(envia, acabou) {
       f.cd[1] -= dt;
       f.esc -= dt;
       f.turT -= dt;
-      f.mun = Math.min(3, f.mun + dt / f.h.rec);
+      f.mun = Math.min(3, f.mun + dt / (f.h.rec * (f.eu || f.sl != null ? 0.5 : 1)));
       if (f.dor > 3.2) f.hp = Math.min(f.max, f.hp + f.max * (f.k.arm == "runas" ? 0.24 : 0.16) * dt);
       if (f.fala && (f.fala.s -= dt) < 0) f.fala = null;
       if (!jogando) continue;
